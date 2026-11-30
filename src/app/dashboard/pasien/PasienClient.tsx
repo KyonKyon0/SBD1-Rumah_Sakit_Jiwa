@@ -34,7 +34,14 @@ export function PasienClient({
   canEdit: boolean;
 }) {
   const router = useRouter();
+  const [prevPatients, setPrevPatients] = useState<Pasien[]>(patients);
+  const [rows, setRows] = useState<Pasien[]>(patients);
   const [isPending, startTransition] = useTransition();
+
+  if (patients !== prevPatients) {
+    setPrevPatients(patients);
+    setRows(patients);
+  }
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Pasien | null>(null);
@@ -90,6 +97,13 @@ export function PasienClient({
         return;
       }
 
+      if (editing) {
+        setRows((prev) =>
+          prev.map((p) => (p.id_psn === res.data.id_psn ? res.data : p))
+        );
+      } else {
+        setRows((prev) => [res.data, ...prev]);
+      }
       setModalOpen(false);
       setToast({
         type: 'success',
@@ -109,6 +123,7 @@ export function PasienClient({
         setToast({ type: 'error', text: res.error });
         return;
       }
+      setRows((prev) => prev.filter((p) => p.id_psn !== psn.id_psn));
       setToast({ type: 'success', text: `Pasien ${psn.nma} dihapus.` });
       router.refresh();
     });
@@ -228,7 +243,7 @@ export function PasienClient({
       <Toast toast={toast} onDismiss={() => setToast(null)} />
 
       <ResponsiveDataView
-        data={patients}
+        data={rows}
         columns={columns}
         getRowKey={(row) => row.id_psn}
         emptyState={
@@ -322,7 +337,7 @@ export function PasienClient({
             <div className="space-y-1">
               <div className="flex items-center justify-between gap-2">
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                  Tanggal Lahir
+                  Tanggal Lahir (Ulang Tahun)
                 </label>
                 {tglLhr && (
                   <span className="text-[11px] font-semibold text-clinical tabular-nums">
@@ -372,7 +387,7 @@ export function PasienClient({
 
             <div className="space-y-1">
               <label className="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                Tanggal Masuk *
+                Tanggal Masuk Klinik *
               </label>
               <input
                 type="date"
