@@ -28,12 +28,8 @@ export default async function LoginPage() {
           aria-hidden="true"
         />
 
-        <div className="relative z-10 flex items-center justify-between">
+        <div className="relative z-10 flex items-center">
           <BrandLogo variant="full" size="md" priority />
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B1120]/75 backdrop-blur-xl border border-white/15 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            Portal Staf Internal
-          </span>
         </div>
 
         <div className="relative z-10 max-w-xl rounded-[24px] bg-[#0B1120]/80 backdrop-blur-2xl border border-white/15 p-6 xl:p-7 text-white space-y-4">
