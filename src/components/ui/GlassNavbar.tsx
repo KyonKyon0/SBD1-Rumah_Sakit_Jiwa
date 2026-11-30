@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -16,6 +16,8 @@ import {
   LogOut,
   ChevronLeft,
   ChevronRight,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { BrandLogo } from '@/components/ui/BrandLogo';
@@ -188,10 +190,28 @@ const COLLAPSING_TITLES: Array<{ prefix: string; title: string }> = [
   { prefix: '/dashboard', title: 'Klinik RSJ' },
 ];
 
-export function GlassNavbar({ user }: { user: CurrentUserContext }) {
+function formatJakartaClock(): string {
+  return new Intl.DateTimeFormat('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).format(new Date());
+}
+
+export function GlassNavbar({
+  user,
+  children,
+}: {
+  user: CurrentUserContext;
+  children?: ReactNode;
+}) {
   const pathname = usePathname();
   const [openPath, setOpenPath] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [jakartaTime, setJakartaTime] = useState<string>('');
   const menuOpen = openPath === pathname;
   const menuRef = useRef<HTMLDivElement | null>(null);
 
@@ -214,6 +234,13 @@ export function GlassNavbar({ user }: { user: CurrentUserContext }) {
   const centeredTitle =
     COLLAPSING_TITLES.find((t) => pathname.startsWith(t.prefix))?.title ??
     'Klinik RSJ';
+
+  useEffect(() => {
+    const updateClock = () => setJakartaTime(formatJakartaClock());
+    updateClock();
+    const timer = window.setInterval(updateClock, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -247,12 +274,27 @@ export function GlassNavbar({ user }: { user: CurrentUserContext }) {
   return (
     <>
       {/* Desktop macOS / iPadOS Translucent Sidebar */}
-      <aside className="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 md:w-64 bg-surface/85 backdrop-blur-2xl backdrop-saturate-[180%] border-r border-hairline z-30 print:hidden">
-        <div className="h-14 px-5 border-b border-hairline flex items-center gap-2.5">
-          <BrandLogo variant="mark" size="md" priority />
-          <span className="text-sm font-bold tracking-tight text-ink whitespace-nowrap">
-            Rumah Sakit Jiwa
-          </span>
+      <aside
+        className={`hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 md:w-64 bg-surface/85 backdrop-blur-2xl backdrop-saturate-[180%] border-r border-hairline z-30 transition-transform duration-200 print:hidden ${
+          collapsed ? 'md:-translate-x-full' : 'md:translate-x-0'
+        }`}
+      >
+        <div className="h-14 px-4 border-b border-hairline flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <BrandLogo variant="mark" size="md" priority />
+            <span className="text-sm font-bold tracking-tight text-ink whitespace-nowrap truncate">
+              Rumah Sakit Jiwa
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setCollapsed(true)}
+            title="Tutup menu"
+            aria-label="Tutup menu"
+            className="whitespace-nowrap shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-lg text-ink-muted hover:text-ink hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors duration-150 cursor-pointer"
+          >
+            <PanelLeftClose className="w-4 h-4" />
+          </button>
         </div>
 
         <nav
@@ -331,19 +373,35 @@ export function GlassNavbar({ user }: { user: CurrentUserContext }) {
 
       {/* iOS Collapsing Translucent Top Bar */}
       <header
-        className={`sticky top-0 z-30 md:ml-64 h-14 transition-colors duration-150 print:hidden ${
+        className={`sticky top-0 z-30 h-14 transition-[margin,colors] duration-200 print:hidden ${
+          collapsed ? 'md:ml-0' : 'md:ml-64'
+        } ${
           scrolled
             ? 'bg-surface/90 backdrop-blur-2xl backdrop-saturate-[180%] border-b border-hairline shadow-[0_1px_6px_rgba(15,23,42,0.04)]'
             : 'bg-surface/80 backdrop-blur-2xl backdrop-saturate-[180%] border-b border-hairline'
         }`}
       >
         <div className="w-full max-w-[1680px] mx-auto px-4 md:px-6 lg:px-8 h-full flex items-center justify-between gap-3 relative">
-          {/* Left: Back button on subpages + desktop section title, OR compact brand on mobile */}
+          {/* Left: Sidebar toggle + Connected | Time Jakarta on desktop, or mobile brand/back */}
           <div className="flex items-center gap-2.5 min-w-0 z-10">
+            <button
+              type="button"
+              onClick={() => setCollapsed((prev) => !prev)}
+              title={collapsed ? 'Buka menu' : 'Tutup menu'}
+              aria-label={collapsed ? 'Buka menu' : 'Tutup menu'}
+              className="hidden md:inline-flex whitespace-nowrap shrink-0 items-center justify-center w-8 h-8 rounded-lg text-ink-muted hover:text-ink hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors duration-150 cursor-pointer"
+            >
+              {collapsed ? (
+                <PanelLeftOpen className="w-4 h-4" />
+              ) : (
+                <PanelLeftClose className="w-4 h-4" />
+              )}
+            </button>
+
             {backTarget ? (
               <Link
                 href={backTarget.href}
-                className="whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-0.5 h-8 pl-1.5 pr-2.5 rounded-full text-xs font-semibold text-clinical bg-glass hover:bg-surface border border-hairline shadow-[0_1px_4px_rgba(15,23,42,0.05)] transition-all duration-150"
+                className="md:hidden whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-0.5 h-8 pl-1.5 pr-2.5 rounded-full text-xs font-semibold text-clinical bg-glass hover:bg-surface border border-hairline shadow-[0_1px_4px_rgba(15,23,42,0.05)] transition-all duration-150"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span>{backTarget.label}</span>
@@ -359,13 +417,16 @@ export function GlassNavbar({ user }: { user: CurrentUserContext }) {
                 </span>
               </Link>
             )}
-            <div className="hidden md:flex items-center gap-2 min-w-0">
-              <span className="text-sm font-semibold text-ink truncate">
-                {centeredTitle}
+
+            <div className="hidden md:flex items-center gap-2 text-xs font-medium text-ink-secondary tabular-nums">
+              <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                Connected
               </span>
-              <Badge tone={ROLE_TONE[user.role]} className="shrink-0">
-                {ROLE_LABELS[user.role]}
-              </Badge>
+              <span className="text-ink-muted">|</span>
+              <span>
+                {jakartaTime ? `${jakartaTime} WIB` : 'Time Jakarta'}
+              </span>
             </div>
           </div>
 
@@ -495,6 +556,18 @@ export function GlassNavbar({ user }: { user: CurrentUserContext }) {
           </div>
         </div>
       </header>
+
+      {children && (
+        <main
+          className={`transition-[padding] duration-200 ${
+            collapsed ? 'md:pl-0' : 'md:pl-64'
+          }`}
+        >
+          <div className="w-full max-w-[1680px] mx-auto px-4 pt-4 pb-28 md:px-6 lg:px-8 md:pt-6 md:pb-10 anim-enter">
+            {children}
+          </div>
+        </main>
+      )}
 
       {/* True iOS Liquid Glass Floating Dock */}
       <nav

@@ -2,6 +2,7 @@
 
 import { useState, useTransition, type FormEvent } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Plus, Pencil, Trash2, Eye, Users } from 'lucide-react';
 import {
   createPasienAction,
@@ -32,6 +33,7 @@ export function PasienClient({
   initialQuery: string;
   canEdit: boolean;
 }) {
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -95,6 +97,7 @@ export function PasienClient({
           ? 'Data pasien diperbarui.'
           : 'Pasien baru ditambahkan.',
       });
+      router.refresh();
     });
   };
 
@@ -107,6 +110,7 @@ export function PasienClient({
         return;
       }
       setToast({ type: 'success', text: `Pasien ${psn.nma} dihapus.` });
+      router.refresh();
     });
   };
 
@@ -316,9 +320,16 @@ export function PasienClient({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                Tanggal Lahir
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                  Tanggal Lahir
+                </label>
+                {tglLhr && (
+                  <span className="text-[11px] font-semibold text-clinical tabular-nums">
+                    {hitungUsia(tglLhr)}
+                  </span>
+                )}
+              </div>
               <input
                 type="date"
                 value={tglLhr}
