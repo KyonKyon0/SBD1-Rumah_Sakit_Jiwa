@@ -273,32 +273,29 @@ export function GlassNavbar({
 
   return (
     <>
-      {/* Desktop macOS / iPadOS Translucent Sidebar */}
+      {/* Desktop macOS / iPadOS Translucent Sidebar (Expanded w-64 / Collapsed w-[68px] Icon Rail) */}
       <aside
-        className={`hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 md:w-64 bg-surface/85 backdrop-blur-2xl backdrop-saturate-[180%] border-r border-hairline z-30 transition-transform duration-200 print:hidden ${
-          collapsed ? 'md:-translate-x-full' : 'md:translate-x-0'
+        className={`hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 bg-surface/85 backdrop-blur-2xl backdrop-saturate-[180%] border-r border-hairline z-30 transition-[width] duration-200 print:hidden ${
+          collapsed ? 'md:w-[68px]' : 'md:w-64'
         }`}
       >
-        <div className="h-14 px-4 border-b border-hairline flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <BrandLogo variant="mark" size="md" priority />
+        <div
+          className={`h-14 border-b border-hairline flex items-center shrink-0 ${
+            collapsed ? 'justify-center px-2' : 'px-5 gap-2.5'
+          }`}
+        >
+          <BrandLogo variant="mark" size="md" priority />
+          {!collapsed && (
             <span className="text-sm font-bold tracking-tight text-ink whitespace-nowrap truncate">
               Rumah Sakit Jiwa
             </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setCollapsed(true)}
-            title="Tutup menu"
-            aria-label="Tutup menu"
-            className="whitespace-nowrap shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-lg text-ink-muted hover:text-ink hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors duration-150 cursor-pointer"
-          >
-            <PanelLeftClose className="w-4 h-4" />
-          </button>
+          )}
         </div>
 
         <nav
-          className="flex-1 overflow-y-auto px-3 py-4 space-y-5"
+          className={`flex-1 overflow-y-auto py-4 space-y-5 ${
+            collapsed ? 'px-2' : 'px-3'
+          }`}
           aria-label="Navigasi utama"
         >
           {groups.map((group) => {
@@ -308,9 +305,11 @@ export function GlassNavbar({
             if (groupItems.length === 0) return null;
             return (
               <div key={group}>
-                <p className="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                  {group}
-                </p>
+                {!collapsed && (
+                  <p className="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                    {group}
+                  </p>
+                )}
                 <div className="space-y-0.5">
                   {groupItems.map((item) => {
                     const active = isPathActive(pathname, item.href);
@@ -318,7 +317,13 @@ export function GlassNavbar({
                       <Link
                         key={item.href}
                         href={item.href}
-                        className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-colors duration-150 whitespace-nowrap ${
+                        title={collapsed ? item.label : undefined}
+                        aria-label={item.label}
+                        className={`flex items-center rounded-xl text-sm font-medium transition-colors duration-150 whitespace-nowrap ${
+                          collapsed
+                            ? 'justify-center h-10 w-full px-0'
+                            : 'gap-2.5 px-3 py-2'
+                        } ${
                           active
                             ? 'bg-blue-600/12 text-clinical font-semibold'
                             : 'text-ink-secondary hover:text-ink hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
@@ -330,7 +335,9 @@ export function GlassNavbar({
                             active ? 'text-clinical' : 'text-ink-muted'
                           }`
                         )}
-                        <span className="truncate">{item.label}</span>
+                        {!collapsed && (
+                          <span className="truncate">{item.label}</span>
+                        )}
                       </Link>
                     );
                   })}
@@ -340,41 +347,74 @@ export function GlassNavbar({
           })}
         </nav>
 
-        <div className="p-3 border-t border-hairline">
-          <div className="flex items-center gap-2 p-2 rounded-2xl bg-recessed">
-            <Link
-              href="/dashboard/pengaturan"
-              className="flex items-center gap-2.5 flex-1 min-w-0 group"
-            >
-              <UserAvatar name={user.fullName} avatarUrl={user.avatarUrl} size="sm" />
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold text-ink truncate group-hover:text-clinical">
-                  {user.fullName}
-                </p>
-                <p className="text-[11px] text-ink-muted truncate">
-                  {ROLE_LABELS[user.role]}
-                </p>
-              </div>
-            </Link>
-            <ThemeQuickToggle compact />
-            <form action={logoutAction}>
-              <button
-                type="submit"
-                title="Keluar"
-                aria-label="Keluar"
-                className="whitespace-nowrap shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-full text-ink-muted hover:text-red-500 hover:bg-surface transition-colors duration-150 cursor-pointer"
+        {/* Single Collapse Menu Toggle inside Sidebar */}
+        <div className={`border-t border-hairline ${collapsed ? 'p-2' : 'px-3 py-2'}`}>
+          <button
+            type="button"
+            onClick={() => setCollapsed((prev) => !prev)}
+            title={collapsed ? 'Buka menu' : 'Collapse menu'}
+            aria-label={collapsed ? 'Buka menu' : 'Collapse menu'}
+            className={`w-full flex items-center rounded-xl text-xs font-medium text-ink-secondary hover:text-ink hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors duration-150 cursor-pointer ${
+              collapsed ? 'justify-center h-10 px-0' : 'gap-2.5 px-3 py-2'
+            }`}
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="w-4 h-4 shrink-0 text-ink-muted" />
+            ) : (
+              <>
+                <PanelLeftClose className="w-4 h-4 shrink-0 text-ink-muted" />
+                <span className="truncate">Collapse menu</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        <div className={`border-t border-hairline ${collapsed ? 'p-2' : 'p-3'}`}>
+          {collapsed ? (
+            <div className="flex flex-col items-center gap-2 py-1">
+              <Link
+                href="/dashboard/pengaturan"
+                title={`${user.fullName} (${ROLE_LABELS[user.role]})`}
               >
-                <LogOut className="w-4 h-4" />
-              </button>
-            </form>
-          </div>
+                <UserAvatar name={user.fullName} avatarUrl={user.avatarUrl} size="sm" />
+              </Link>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 p-2 rounded-2xl bg-recessed">
+              <Link
+                href="/dashboard/pengaturan"
+                className="flex items-center gap-2.5 flex-1 min-w-0 group"
+              >
+                <UserAvatar name={user.fullName} avatarUrl={user.avatarUrl} size="sm" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold text-ink truncate group-hover:text-clinical">
+                    {user.fullName}
+                  </p>
+                  <p className="text-[11px] text-ink-muted truncate">
+                    {ROLE_LABELS[user.role]}
+                  </p>
+                </div>
+              </Link>
+              <ThemeQuickToggle compact />
+              <form action={logoutAction}>
+                <button
+                  type="submit"
+                  title="Keluar"
+                  aria-label="Keluar"
+                  className="whitespace-nowrap shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-full text-ink-muted hover:text-red-500 hover:bg-surface transition-colors duration-150 cursor-pointer"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </form>
+            </div>
+          )}
         </div>
       </aside>
 
       {/* iOS Collapsing Translucent Top Bar */}
       <header
         className={`sticky top-0 z-30 h-14 transition-[margin,colors] duration-200 print:hidden ${
-          collapsed ? 'md:ml-0' : 'md:ml-64'
+          collapsed ? 'md:ml-[68px]' : 'md:ml-64'
         } ${
           scrolled
             ? 'bg-surface/90 backdrop-blur-2xl backdrop-saturate-[180%] border-b border-hairline shadow-[0_1px_6px_rgba(15,23,42,0.04)]'
@@ -382,22 +422,8 @@ export function GlassNavbar({
         }`}
       >
         <div className="w-full max-w-[1680px] mx-auto px-4 md:px-6 lg:px-8 h-full flex items-center justify-between gap-3 relative">
-          {/* Left: Sidebar toggle + Connected | Time Jakarta on desktop, or mobile brand/back */}
+          {/* Left: Connected | Time Jakarta on desktop, or mobile brand/back */}
           <div className="flex items-center gap-2.5 min-w-0 z-10">
-            <button
-              type="button"
-              onClick={() => setCollapsed((prev) => !prev)}
-              title={collapsed ? 'Buka menu' : 'Tutup menu'}
-              aria-label={collapsed ? 'Buka menu' : 'Tutup menu'}
-              className="hidden md:inline-flex whitespace-nowrap shrink-0 items-center justify-center w-8 h-8 rounded-lg text-ink-muted hover:text-ink hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors duration-150 cursor-pointer"
-            >
-              {collapsed ? (
-                <PanelLeftOpen className="w-4 h-4" />
-              ) : (
-                <PanelLeftClose className="w-4 h-4" />
-              )}
-            </button>
-
             {backTarget ? (
               <Link
                 href={backTarget.href}
@@ -560,7 +586,7 @@ export function GlassNavbar({
       {children && (
         <main
           className={`transition-[padding] duration-200 ${
-            collapsed ? 'md:pl-0' : 'md:pl-64'
+            collapsed ? 'md:pl-[68px]' : 'md:pl-64'
           }`}
         >
           <div className="w-full max-w-[1680px] mx-auto px-4 pt-4 pb-28 md:px-6 lg:px-8 md:pt-6 md:pb-10 anim-enter">
