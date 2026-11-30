@@ -334,15 +334,17 @@ export function PengaturanClient({
 
           {user.role === 'admin' && (
             <>
-              <Link
-                href="/dashboard/admin"
-                className="min-h-[48px] px-4 flex items-center justify-between hover:bg-recessed/60 transition-colors duration-150"
-              >
-                <span className="text-sm font-medium text-ink">
-                  Kelola Staf
-                </span>
-                <ChevronRight className="w-4 h-4 text-ink-muted" />
-              </Link>
+              {!user.isManagement && (
+                <Link
+                  href="/dashboard/admin"
+                  className="min-h-[48px] px-4 flex items-center justify-between hover:bg-recessed/60 transition-colors duration-150"
+                >
+                  <span className="text-sm font-medium text-ink">
+                    Kelola Staf
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-ink-muted" />
+                </Link>
+              )}
               <Link
                 href="/dashboard/admin/database"
                 className="min-h-[48px] px-4 flex items-center justify-between hover:bg-recessed/60 transition-colors duration-150"

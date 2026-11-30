@@ -30,11 +30,13 @@ export function DatabaseStudioClient({
   currentUserId,
   initialTab,
   initialTable,
+  readOnly = false,
   dataset,
 }: {
   currentUserId: string;
   initialTab: 'erd' | 'browser';
   initialTable: DbTableName;
+  readOnly?: boolean;
   dataset: DatabaseDataset;
 }) {
   const router = useRouter();
@@ -84,31 +86,33 @@ export function DatabaseStudioClient({
         </h1>
       </div>
 
-      {/* 2 iOS Segmented Control Tabs */}
-      <div className="grid grid-cols-2 p-1 bg-black/[0.06] dark:bg-white/[0.08] rounded-xl max-w-md">
-        <button
-          type="button"
-          onClick={() => handleTabChange('erd')}
-          className={`whitespace-nowrap py-2 px-3 rounded-lg text-xs sm:text-sm transition-all duration-150 cursor-pointer ${
-            activeTab === 'erd'
-              ? 'bg-surface dark:bg-[#3A3A3C] text-ink font-semibold shadow-sm'
-              : 'text-ink-muted hover:text-ink font-medium'
-          }`}
-        >
-          Informasi &amp; Peta Relasi
-        </button>
-        <button
-          type="button"
-          onClick={() => handleTabChange('browser')}
-          className={`whitespace-nowrap py-2 px-3 rounded-lg text-xs sm:text-sm transition-all duration-150 cursor-pointer ${
-            activeTab === 'browser'
-              ? 'bg-surface dark:bg-[#3A3A3C] text-ink font-semibold shadow-sm'
-              : 'text-ink-muted hover:text-ink font-medium'
-          }`}
-        >
-          Jelajah &amp; Edit DB
-        </button>
-      </div>
+      {/* 2 iOS Segmented Control Tabs (hidden when readOnly Manajemen) */}
+      {!readOnly && (
+        <div className="grid grid-cols-2 p-1 bg-black/[0.06] dark:bg-white/[0.08] rounded-xl max-w-md">
+          <button
+            type="button"
+            onClick={() => handleTabChange('erd')}
+            className={`whitespace-nowrap py-2 px-3 rounded-lg text-xs sm:text-sm transition-all duration-150 cursor-pointer ${
+              activeTab === 'erd'
+                ? 'bg-surface dark:bg-[#3A3A3C] text-ink font-semibold shadow-sm'
+                : 'text-ink-muted hover:text-ink font-medium'
+            }`}
+          >
+            Informasi &amp; Peta Relasi
+          </button>
+          <button
+            type="button"
+            onClick={() => handleTabChange('browser')}
+            className={`whitespace-nowrap py-2 px-3 rounded-lg text-xs sm:text-sm transition-all duration-150 cursor-pointer ${
+              activeTab === 'browser'
+                ? 'bg-surface dark:bg-[#3A3A3C] text-ink font-semibold shadow-sm'
+                : 'text-ink-muted hover:text-ink font-medium'
+            }`}
+          >
+            Jelajah &amp; Edit DB
+          </button>
+        </div>
+      )}
 
       <Toast toast={toast} onDismiss={() => setToast(null)} />
 

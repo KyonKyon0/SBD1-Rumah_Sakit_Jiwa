@@ -61,6 +61,7 @@ export default async function TerapiPage({
       latestDiagnoses={latestDiagnosisByPatient}
       initialQuery={q}
       role={user.role}
+      readOnly={user.isManagement}
       defaultTherapistName={user.fullName}
     />
   );

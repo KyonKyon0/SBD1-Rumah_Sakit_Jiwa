@@ -24,7 +24,11 @@ import { BrandLogo } from '@/components/ui/BrandLogo';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { ThemeQuickToggle } from '@/components/ui/ThemeProvider';
 import { logoutAction } from '@/actions/auth';
-import { ROLE_LABELS, type CurrentUserContext, type UserRole } from '@/types/clinical';
+import {
+  getRoleDisplayLabel,
+  type CurrentUserContext,
+  type UserRole,
+} from '@/types/clinical';
 
 interface NavItem {
   href: string;
@@ -224,8 +228,10 @@ export function GlassNavbar({
   const menuOpen = openPath === pathname;
   const menuRef = useRef<HTMLDivElement | null>(null);
 
-  const visibleSidebarItems = SIDEBAR_ITEMS.filter((item) =>
-    item.roles.includes(user.role)
+  const visibleSidebarItems = SIDEBAR_ITEMS.filter(
+    (item) =>
+      item.roles.includes(user.role) &&
+      !(user.isManagement && item.href === '/dashboard/admin')
   );
   const visibleDockItems = MOBILE_DOCK_ITEMS.filter((item) =>
     item.roles.includes(user.role)
@@ -383,7 +389,7 @@ export function GlassNavbar({
             <div className="flex flex-col items-center gap-2 py-1">
               <Link
                 href="/dashboard/pengaturan"
-                title={`${user.fullName} (${ROLE_LABELS[user.role]})`}
+                title={`${user.fullName} (${getRoleDisplayLabel(user)})`}
               >
                 <UserAvatar name={user.fullName} avatarUrl={user.avatarUrl} size="sm" />
               </Link>
@@ -400,7 +406,7 @@ export function GlassNavbar({
                     {user.fullName}
                   </p>
                   <p className="text-[11px] text-ink-muted truncate">
-                    {ROLE_LABELS[user.role]}
+                    {getRoleDisplayLabel(user)}
                   </p>
                 </div>
               </Link>
@@ -504,7 +510,7 @@ export function GlassNavbar({
                         {user.fullName}
                       </p>
                       <Badge tone={ROLE_TONE[user.role]} className="shrink-0">
-                        {ROLE_LABELS[user.role]}
+                        {getRoleDisplayLabel(user)}
                       </Badge>
                     </div>
                     <p className="mt-0.5 text-xs text-ink-muted truncate">
@@ -546,18 +552,20 @@ export function GlassNavbar({
 
                   {user.role === 'admin' && (
                     <>
-                      <Link
-                        href="/dashboard/admin"
-                        role="menuitem"
-                        onClick={() => setOpenPath(null)}
-                        className="flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-ink hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors duration-150"
-                      >
-                        <span className="flex items-center gap-2.5">
-                          <ShieldCheck className="w-4 h-4 text-ink-muted" />
-                          Kelola Staf
-                        </span>
-                        <ChevronRight className="w-4 h-4 text-ink-muted" />
-                      </Link>
+                      {!user.isManagement && (
+                        <Link
+                          href="/dashboard/admin"
+                          role="menuitem"
+                          onClick={() => setOpenPath(null)}
+                          className="flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-ink hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors duration-150"
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <ShieldCheck className="w-4 h-4 text-ink-muted" />
+                            Kelola Staf
+                          </span>
+                          <ChevronRight className="w-4 h-4 text-ink-muted" />
+                        </Link>
+                      )}
                       <Link
                         href="/dashboard/admin/database"
                         role="menuitem"

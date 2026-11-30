@@ -29,7 +29,7 @@ export default async function DokterPage({
     <DokterClient
       doctors={doctors ?? []}
       initialQuery={trimmed}
-      canEdit={user.role === 'admin'}
+      canEdit={user.role === 'admin' && !user.isManagement}
     />
   );
 }

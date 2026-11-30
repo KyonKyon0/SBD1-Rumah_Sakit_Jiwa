@@ -44,6 +44,7 @@ export function TerapiClient({
   latestDiagnoses,
   initialQuery,
   role,
+  readOnly = false,
   defaultTherapistName,
 }: {
   therapies: TerapiRow[];
@@ -51,6 +52,7 @@ export function TerapiClient({
   latestDiagnoses: Record<number, LatestDiagnosisInfo>;
   initialQuery: string;
   role: UserRole;
+  readOnly?: boolean;
   defaultTherapistName: string;
 }) {
   const [isPending, startTransition] = useTransition();
@@ -66,8 +68,8 @@ export function TerapiClient({
   const [nmTrps, setNmTrps] = useState(defaultTherapistName);
   const [catProg, setCatProg] = useState('');
 
-  const canCreateOrEdit = role === 'admin' || role === 'terapis';
-  const canDelete = role === 'admin' || role === 'terapis';
+  const canCreateOrEdit = (role === 'admin' || role === 'terapis') && !readOnly;
+  const canDelete = (role === 'admin' || role === 'terapis') && !readOnly;
   const selectedDiagnosis = idPsn ? latestDiagnoses[Number(idPsn)] ?? null : null;
 
   const openCreate = () => {

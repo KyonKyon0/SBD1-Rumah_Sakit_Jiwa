@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -5,6 +6,9 @@ import { AdminStaffClient, type StaffRow } from './AdminStaffClient';
 
 export default async function AdminPage() {
   const user = await requireUser(['admin']);
+  if (user.isManagement) {
+    redirect('/dashboard');
+  }
   const supabase = await createClient();
 
   const [doctorsRes, profilesRes] = await Promise.all([

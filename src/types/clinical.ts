@@ -18,6 +18,7 @@ export interface CurrentUserContext {
   email: string;
   fullName: string;
   role: UserRole;
+  isManagement: boolean;
   idDr: number | null;
   avatarUrl: string | null;
 }
@@ -27,3 +28,9 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   dokter: 'Dokter',
   terapis: 'Terapis',
 };
+
+export function getRoleDisplayLabel(
+  user: Pick<CurrentUserContext, 'role' | 'isManagement'>
+): string {
+  return user.isManagement ? 'Manajemen Klinik' : ROLE_LABELS[user.role];
+}

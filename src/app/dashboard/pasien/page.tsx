@@ -29,7 +29,7 @@ export default async function PasienPage({
     <PasienClient
       patients={patients ?? []}
       initialQuery={trimmed}
-      canEdit={user.role === 'admin'}
+      canEdit={user.role === 'admin' && !user.isManagement}
     />
   );
 }

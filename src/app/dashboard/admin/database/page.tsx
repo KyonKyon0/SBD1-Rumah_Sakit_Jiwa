@@ -17,7 +17,7 @@ export default async function AdminDatabasePage({
 }) {
   const user = await requireUser(['admin']);
   const { tab = 'erd', table } = await searchParams;
-  const activeTab = tab === 'browser' ? 'browser' : 'erd';
+  const activeTab = !user.isManagement && tab === 'browser' ? 'browser' : 'erd';
   const activeTable = parseTable(table);
 
   const supabase = await createClient();
@@ -55,6 +55,7 @@ export default async function AdminDatabasePage({
       currentUserId={user.id}
       initialTab={activeTab}
       initialTable={activeTable}
+      readOnly={user.isManagement}
       dataset={{
         dr: drRes.data ?? [],
         psn: psnRes.data ?? [],

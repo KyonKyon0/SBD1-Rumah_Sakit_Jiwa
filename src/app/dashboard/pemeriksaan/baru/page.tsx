@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { PemeriksaanBaruForm } from './PemeriksaanBaruForm';
@@ -8,6 +9,9 @@ export default async function PemeriksaanBaruPage({
   searchParams: Promise<{ psn?: string }>;
 }) {
   const user = await requireUser(['admin', 'dokter']);
+  if (user.isManagement) {
+    redirect('/dashboard/pemeriksaan');
+  }
   const { psn = '' } = await searchParams;
 
   const supabase = await createClient();

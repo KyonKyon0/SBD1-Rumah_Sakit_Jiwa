@@ -44,12 +44,14 @@ export function PemeriksaanListClient({
   initialFrom,
   initialTo,
   role,
+  readOnly = false,
 }: {
   rows: PemeriksaanRow[];
   initialQuery: string;
   initialFrom: string;
   initialTo: string;
   role: UserRole;
+  readOnly?: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -65,8 +67,9 @@ export function PemeriksaanListClient({
   const [dgns, setDgns] = useState('');
   const [cttn, setCttn] = useState('');
 
-  const canCreateOrEdit = role === 'admin' || role === 'dokter';
-  const canDelete = role === 'admin';
+  const canReadResep = role === 'admin' || role === 'dokter';
+  const canCreateOrEdit = canReadResep && !readOnly;
+  const canDelete = role === 'admin' && !readOnly;
 
   const applyFilter = (event: FormEvent) => {
     event.preventDefault();
@@ -169,7 +172,7 @@ export function PemeriksaanListClient({
         </div>
       ),
     },
-    ...(canCreateOrEdit
+    ...(canReadResep
       ? [
           {
             key: 'dokter_resep',
@@ -194,25 +197,25 @@ export function PemeriksaanListClient({
       className: 'text-right',
       render: (row) => (
         <div className="inline-flex items-center justify-end gap-1.5">
+          {canReadResep && (
+            <Link
+              href={`/print/resep/${row.id_pmrks}`}
+              className="whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1 min-h-[34px] px-3 py-1.5 rounded-full text-xs font-semibold bg-glass hover:bg-surface active:scale-[0.98] text-ink backdrop-blur-xl border border-hairline shadow-[0_2px_10px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] transition-all duration-150"
+            >
+              <Printer className="w-3.5 h-3.5 text-ink-muted" />
+              Resep
+            </Link>
+          )}
           {canCreateOrEdit && (
-            <>
-              <Link
-                href={`/print/resep/${row.id_pmrks}`}
-                className="whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1 min-h-[34px] px-3 py-1.5 rounded-full text-xs font-semibold bg-glass hover:bg-surface active:scale-[0.98] text-ink backdrop-blur-xl border border-hairline shadow-[0_2px_10px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] transition-all duration-150"
-              >
-                <Printer className="w-3.5 h-3.5 text-ink-muted" />
-                Resep
-              </Link>
-              <GlassButton
-                variant="secondary"
-                size="sm"
-                onClick={() => openEdit(row)}
-                disabled={isPending}
-              >
-                <Pencil className="w-3.5 h-3.5" />
-                Ubah
-              </GlassButton>
-            </>
+            <GlassButton
+              variant="secondary"
+              size="sm"
+              onClick={() => openEdit(row)}
+              disabled={isPending}
+            >
+              <Pencil className="w-3.5 h-3.5" />
+              Ubah
+            </GlassButton>
           )}
           {canDelete && (
             <GlassButton

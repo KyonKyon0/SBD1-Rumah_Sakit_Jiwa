@@ -108,19 +108,39 @@ export default async function DashboardPage() {
   const recentTherapies = (recentTherapiesRes.data ?? []) as RecentTherapyRow[];
   const firstName = getFirstName(user.fullName);
   const todayLabel = formatHeaderDate();
+  const isManagement = user.isManagement;
 
   return (
     <div className="space-y-4 sm:space-y-5">
       {/* Human Greeting + Single Crisp Date Line */}
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-[30px] leading-tight font-bold tracking-tight text-ink truncate">
-            Halo, {firstName}
-          </h1>
-          <p className="text-xs sm:text-sm text-ink-muted">{todayLabel}</p>
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="text-[30px] leading-tight font-bold tracking-tight text-ink truncate">
+              {isManagement ? 'Ringkasan Manajemen' : `Halo, ${firstName}`}
+            </h1>
+            {isManagement && (
+              <Badge tone="info" className="shrink-0">
+                Mode Pengawas (Read-Only)
+              </Badge>
+            )}
+          </div>
+          <p className="text-xs sm:text-sm text-ink-muted">
+            {isManagement
+              ? `${todayLabel} · Pemantauan kinerja pelayanan, utilisasi terapi & peresepan`
+              : todayLabel}
+          </p>
         </div>
 
-        {canReadResep ? (
+        {isManagement ? (
+          <Link
+            href="/dashboard/laporan"
+            className="hidden sm:inline-flex whitespace-nowrap shrink-0 items-center justify-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-[#0048AC] dark:hover:bg-[#003B8E] active:scale-[0.97] text-white backdrop-blur-xl border border-white/15 shadow-sm transition-all duration-150"
+          >
+            <FileBarChart2 className="w-3.5 h-3.5" />
+            Buka Laporan
+          </Link>
+        ) : canReadResep ? (
           <Link
             href="/dashboard/pemeriksaan/baru"
             className="hidden sm:inline-flex whitespace-nowrap shrink-0 items-center justify-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-[#0048AC] dark:hover:bg-[#003B8E] active:scale-[0.97] text-white backdrop-blur-xl border border-white/15 shadow-sm transition-all duration-150"
@@ -200,7 +220,7 @@ export default async function DashboardPage() {
 
       {/* Horizontal Quick Action Strip */}
       <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
-        {canReadResep && (
+        {canReadResep && !isManagement && (
           <Link
             href="/dashboard/pemeriksaan/baru"
             className="whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-[#0048AC] dark:hover:bg-[#003B8E] active:scale-[0.97] text-white backdrop-blur-xl border border-white/15 shadow-sm transition-all duration-150"
@@ -214,7 +234,11 @@ export default async function DashboardPage() {
           className="whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-glass hover:bg-surface active:scale-[0.97] text-ink backdrop-blur-xl border border-hairline shadow-[0_2px_10px_rgba(15,23,42,0.05)] transition-all duration-150"
         >
           <Users className="w-3.5 h-3.5 text-ink-muted" />
-          {user.role === 'terapis' ? 'Pasien (Rujukan)' : 'Pasien & Wali'}
+          {user.role === 'terapis'
+            ? 'Pasien (Rujukan)'
+            : isManagement
+            ? 'Data Pasien (Read-Only)'
+            : 'Pasien & Wali'}
         </Link>
         {user.role === 'admin' && (
           <Link
@@ -222,7 +246,7 @@ export default async function DashboardPage() {
             className="whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-glass hover:bg-surface active:scale-[0.97] text-ink backdrop-blur-xl border border-hairline shadow-[0_2px_10px_rgba(15,23,42,0.05)] transition-all duration-150"
           >
             <UserCog className="w-3.5 h-3.5 text-ink-muted" />
-            Dokter
+            {isManagement ? 'Data Dokter (Read-Only)' : 'Dokter'}
           </Link>
         )}
         {(user.role === 'admin' || user.role === 'terapis') && (
@@ -231,7 +255,7 @@ export default async function DashboardPage() {
             className="whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-glass hover:bg-surface active:scale-[0.97] text-ink backdrop-blur-xl border border-hairline shadow-[0_2px_10px_rgba(15,23,42,0.05)] transition-all duration-150"
           >
             <Plus className="w-3.5 h-3.5 text-ink-muted" />
-            Terapi
+            {isManagement ? 'Pantau Terapi' : 'Terapi'}
           </Link>
         )}
         {(user.role === 'admin' || user.role === 'dokter') && (
@@ -243,7 +267,7 @@ export default async function DashboardPage() {
             Laporan
           </Link>
         )}
-        {user.role === 'admin' && (
+        {user.role === 'admin' && !isManagement && (
           <>
             <Link
               href="/dashboard/admin"
@@ -260,6 +284,15 @@ export default async function DashboardPage() {
               Edit Semua Data
             </Link>
           </>
+        )}
+        {isManagement && (
+          <Link
+            href="/dashboard/admin/database"
+            className="whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-glass hover:bg-surface active:scale-[0.97] text-ink backdrop-blur-xl border border-hairline shadow-[0_2px_10px_rgba(15,23,42,0.05)] transition-all duration-150"
+          >
+            <Database className="w-3.5 h-3.5 text-clinical" />
+            Information &amp; ERD
+          </Link>
         )}
       </div>
 

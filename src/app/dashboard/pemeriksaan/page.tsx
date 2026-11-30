@@ -56,6 +56,7 @@ export default async function PemeriksaanPage({
       initialFrom={from}
       initialTo={to}
       role={user.role}
+      readOnly={user.isManagement}
     />
   );
 }

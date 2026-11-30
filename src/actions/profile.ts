@@ -10,7 +10,7 @@ import type { ActionResult } from '@/types/clinical';
 export async function updateProfileNameAction(
   input: UpdateProfileInput
 ): Promise<ActionResult<{ full_name: string }>> {
-  const authResult = await requireActionUser();
+  const authResult = await requireActionUser(undefined, { allowManagement: true });
   if (!authResult.ok) return authResult;
 
   const parsed = updateProfileSchema.safeParse(input);
@@ -42,7 +42,7 @@ export async function updateProfileNameAction(
 export async function updateAvatarUrlAction(
   avatarUrl: string | null
 ): Promise<ActionResult<{ avatar_url: string | null }>> {
-  const authResult = await requireActionUser();
+  const authResult = await requireActionUser(undefined, { allowManagement: true });
   if (!authResult.ok) return authResult;
 
   let cleanUrl: string | null = null;
