@@ -4,11 +4,15 @@ import { useActionState, useState } from 'react';
 import { Eye, EyeOff, AlertCircle, LogIn } from 'lucide-react';
 import { loginFormAction, type LoginFormState } from '@/actions/auth';
 import { GlassButton } from '@/components/ui/GlassButton';
+import { TurnstileWidget } from '@/components/ui/TurnstileWidget';
 
 const INITIAL_STATE: LoginFormState = {
   error: null,
   email: '',
+  attempt: 0,
 };
+
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '';
 
 export function LoginForm() {
   const [state, formAction, isPending] = useActionState(
@@ -16,6 +20,7 @@ export function LoginForm() {
     INITIAL_STATE
   );
   const [showPassword, setShowPassword] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
 
   const inputClass =
     'w-full h-11 px-3.5 text-[15px] text-ink bg-recessed hover:opacity-90 focus:bg-surface rounded-xl border border-transparent focus:border-clinical/40 focus:ring-2 focus:ring-clinical/15 placeholder:text-ink-muted transition-colors duration-150 focus:outline-none';
@@ -81,11 +86,27 @@ export function LoginForm() {
         </div>
       </div>
 
+      {TURNSTILE_SITE_KEY && (
+        <div className="pt-1">
+          <input
+            type="hidden"
+            name="cf-turnstile-response"
+            value={turnstileToken}
+          />
+          <TurnstileWidget
+            siteKey={TURNSTILE_SITE_KEY}
+            action="login"
+            onTokenChange={setTurnstileToken}
+            resetSignal={state.attempt}
+          />
+        </div>
+      )}
+
       <GlassButton
         type="submit"
         variant="primary"
         shape="rounded"
-        disabled={isPending}
+        disabled={isPending || (Boolean(TURNSTILE_SITE_KEY) && !turnstileToken)}
         className="w-full mt-1"
       >
         <LogIn className="w-4 h-4" />
