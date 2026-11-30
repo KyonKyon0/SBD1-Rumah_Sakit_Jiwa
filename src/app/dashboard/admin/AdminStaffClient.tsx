@@ -2,6 +2,7 @@
 
 import { useState, useTransition, type FormEvent } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   UserPlus,
   Pencil,
@@ -9,6 +10,7 @@ import {
   AlertTriangle,
   ShieldCheck,
   Database,
+  RefreshCw,
 } from 'lucide-react';
 import {
   createStaffAction,
@@ -70,6 +72,7 @@ export function AdminStaffClient({
   loginLogs: LoginLogRow[];
   serviceKeyMissing: boolean;
 }) {
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
@@ -509,7 +512,19 @@ export function AdminStaffClient({
               Mencatat percobaan masuk (berhasil maupun gagal) saat tombol Masuk diklik. Hanya dapat dilihat oleh Admin.
             </p>
           </div>
-          <div className="inline-flex p-1 rounded-xl bg-recessed border border-hairline gap-1">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => startTransition(() => router.refresh())}
+              disabled={isPending}
+              title="Muat ulang log aktivitas"
+              className="whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-recessed hover:bg-surface border border-hairline text-xs font-semibold text-ink-secondary hover:text-ink transition-colors duration-150 disabled:opacity-50 cursor-pointer"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>{isPending ? 'Memuat...' : 'Refresh'}</span>
+            </button>
+
+            <div className="inline-flex p-1 rounded-xl bg-recessed border border-hairline gap-1">
             {(
               [
                 ['all', 'Semua'],
@@ -530,6 +545,7 @@ export function AdminStaffClient({
                 {label}
               </button>
             ))}
+            </div>
           </div>
         </div>
 
