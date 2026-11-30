@@ -19,7 +19,10 @@ import { GlassButton } from '@/components/ui/GlassButton';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { Toast, type ToastMessage } from '@/components/ui/Toast';
 import { AvatarUploader } from '@/components/ui/AvatarUploader';
-import { ThemeSegmentedControl } from '@/components/ui/ThemeProvider';
+import {
+  FontScaleSegmentedControl,
+  ThemeSegmentedControl,
+} from '@/components/ui/ThemeProvider';
 import { ROLE_LABELS, type CurrentUserContext, type UserRole } from '@/types/clinical';
 
 const ROLE_TONE: Record<UserRole, BadgeTone> = {
@@ -157,6 +160,18 @@ export function PengaturanClient({
             </span>
           </div>
           <ThemeSegmentedControl />
+
+          <div className="pt-2 border-t border-hairline space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-ink-secondary">
+                Ukuran Teks
+              </span>
+              <span className="text-[11px] text-ink-muted">
+                Otomatis tersimpan
+              </span>
+            </div>
+            <FontScaleSegmentedControl />
+          </div>
         </div>
       </section>
 
@@ -333,7 +348,7 @@ export function PengaturanClient({
                 className="min-h-[48px] px-4 flex items-center justify-between hover:bg-recessed/60 transition-colors duration-150"
               >
                 <span className="text-sm font-medium text-clinical">
-                  Database &amp; ERD
+                  Information &amp; Peta Relasi
                 </span>
                 <ChevronRight className="w-4 h-4 text-ink-muted" />
               </Link>

@@ -128,6 +128,7 @@ export function PemeriksaanListClient({
     {
       key: 'tgl',
       header: 'Waktu',
+      sortValue: (row) => new Date(row.tgl).getTime(),
       render: (row) => (
         <div>
           <span className="font-semibold text-ink tabular-nums">
@@ -142,6 +143,7 @@ export function PemeriksaanListClient({
     {
       key: 'psn',
       header: 'Pasien',
+      sortValue: (row) => row.psn?.nma ?? `Pasien #${row.id_psn}`,
       render: (row) => (
         <div>
           <Link
@@ -159,6 +161,7 @@ export function PemeriksaanListClient({
     {
       key: 'dgns',
       header: 'Diagnosis',
+      sortValue: (row) => row.dgns,
       render: (row) => (
         <div className="max-w-md space-y-0.5">
           <p className="font-semibold text-ink">{row.dgns}</p>
@@ -171,6 +174,7 @@ export function PemeriksaanListClient({
           {
             key: 'dokter_resep',
             header: 'Dokter & Resep',
+            sortValue: (row: PemeriksaanRow) => row.dr?.nama ?? '',
             render: (row: PemeriksaanRow) => (
               <div className="space-y-1">
                 <p className="text-xs font-medium text-ink-secondary">

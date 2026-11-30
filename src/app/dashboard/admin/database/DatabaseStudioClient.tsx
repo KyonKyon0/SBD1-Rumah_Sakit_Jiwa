@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
+import { Database, Layers, Users } from 'lucide-react';
 import { Toast, type ToastMessage } from '@/components/ui/Toast';
 import type { DbTableName } from '@/lib/validators/database';
 import type { DatabaseDataset } from './tableConfig';
@@ -79,7 +80,7 @@ export function DatabaseStudioClient({
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-[30px] leading-tight font-bold tracking-tight text-ink">
-          Database &amp; ERD
+          Information
         </h1>
       </div>
 
@@ -94,7 +95,7 @@ export function DatabaseStudioClient({
               : 'text-ink-muted hover:text-ink font-medium'
           }`}
         >
-          Peta Relasi
+          Informasi &amp; Peta Relasi
         </button>
         <button
           type="button"
@@ -112,7 +113,111 @@ export function DatabaseStudioClient({
       <Toast toast={toast} onDismiss={() => setToast(null)} />
 
       {activeTab === 'erd' ? (
-        <ErdDiagram counts={counts} onOpenTable={handleOpenTableFromErd} />
+        <div className="space-y-5">
+          {/* 1. Informasi Pembuat */}
+          <section className="bg-surface border border-hairline rounded-[20px] p-5 shadow-[0_2px_10px_rgba(15,23,42,0.03)] space-y-4">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-blue-600/10 text-clinical">
+                <Users className="w-4 h-4" />
+              </span>
+              <div>
+                <h2 className="text-base font-bold text-ink">
+                  Informasi Pembuat &amp; Proyek
+                </h2>
+                <p className="text-xs text-ink-muted">
+                  Sistem Informasi Pelayanan Medis, Tindakan Terapi &amp; Peresepan Klinis (Klinik RSJ)
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="rounded-xl bg-recessed/70 border border-hairline px-3.5 py-2.5">
+                <p className="text-sm font-semibold text-ink">
+                  Oscar Victorious Putra Tambunan
+                </p>
+                <p className="text-xs text-ink-muted tabular-nums">NPM 51424063</p>
+              </div>
+              <div className="rounded-xl bg-recessed/70 border border-hairline px-3.5 py-2.5">
+                <p className="text-sm font-semibold text-ink">Paskalia Melisa</p>
+                <p className="text-xs text-ink-muted tabular-nums">NPM 51424068</p>
+              </div>
+              <div className="rounded-xl bg-recessed/70 border border-hairline px-3.5 py-2.5">
+                <p className="text-sm font-semibold text-ink">Rangga Ho</p>
+                <p className="text-xs text-ink-muted tabular-nums">NPM 51424167</p>
+              </div>
+            </div>
+          </section>
+
+          {/* 2. Penjelasan Arsitektur Sistem & Teknologi */}
+          <section className="bg-surface border border-hairline rounded-[20px] p-5 shadow-[0_2px_10px_rgba(15,23,42,0.03)] space-y-4">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-600/10 text-emerald-600 dark:text-emerald-400">
+                <Layers className="w-4 h-4" />
+              </span>
+              <div>
+                <h2 className="text-base font-bold text-ink">
+                  Arsitektur Sistem &amp; Teknologi
+                </h2>
+                <p className="text-xs text-ink-muted">
+                  Ringkasan platform web, database, dan keamanan yang digunakan
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-3 text-sm text-ink-secondary leading-relaxed">
+              <p>
+                Aplikasi web ini dibangun menggunakan <strong>Next.js 16 (App Router)</strong>,{' '}
+                <strong>React 19</strong>, <strong>TypeScript (Strict Mode)</strong>,{' '}
+                <strong>Tailwind CSS v4</strong>, dan <strong>Zod</strong> untuk validasi input.
+                Seluruh halaman pelayanan dan pencetakan dokumen klinis berjalan di server dengan
+                antarmuka responsif, dukungan tema Terang/Gelap/Sistem, serta pengaturan ukuran teks.
+              </p>
+              <p>
+                Untuk penyimpanan dan pengelolaan data, sistem menggunakan{' '}
+                <strong>PostgreSQL 17 melalui Supabase</strong> (Database Relasional, Supabase Auth,
+                Row-Level Security, serta Supabase Storage). Basis data terdiri dari 5 tabel klinis
+                inti (<code>dr</code>, <code>psn</code>, <code>pmrks</code>, <code>s_trp</code>,{' '}
+                <code>rsp</code>) dan 1 tabel akun staf internal (<code>profiles</code>) dengan
+                transaksi atomik untuk penyimpanan pemeriksaan sekaligus resep obat.
+              </p>
+              <p>
+                Keamanan akses dilindungi oleh <strong>Cloudflare Turnstile</strong> pada halaman login
+                dan pembatasan hak akses untuk <strong>3 peran staf internal</strong> (Admin, Dokter,
+                dan Terapis), sedangkan Pasien serta Bagian Farmasi merupakan entitas luar tanpa akun
+                login.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2 pt-1">
+              {[
+                'Next.js 16',
+                'React 19',
+                'TypeScript Strict',
+                'Tailwind CSS v4',
+                'Zod',
+                'Supabase PostgreSQL 17',
+                'Supabase Auth & RLS',
+                'Cloudflare Turnstile',
+              ].map((tech) => (
+                <span
+                  key={tech}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-recessed border border-hairline text-ink-secondary"
+                >
+                  <Database className="w-3 h-3 text-clinical" />
+                  {tech}
+                </span>
+              ))}
+            </div>
+          </section>
+
+          {/* 3. Peta Relasi (ERD Interaktif) di Paling Bawah */}
+          <div className="space-y-2">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-ink-muted px-1">
+              Peta Relasi Basis Data (ERD)
+            </h2>
+            <ErdDiagram counts={counts} onOpenTable={handleOpenTableFromErd} />
+          </div>
+        </div>
       ) : (
         <TableExplorer
           currentUserId={currentUserId}

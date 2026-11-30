@@ -8,20 +8,26 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { Monitor, Moon, Sun, Type } from 'lucide-react';
 import {
+  FONT_SCALE_PX,
+  FONT_SCALE_STORAGE_KEY,
   THEME_STORAGE_KEY,
+  isValidFontScaleMode,
   isValidThemeMode,
+  type FontScaleMode,
   type ThemeMode,
 } from '@/lib/theme';
 
-export type { ThemeMode };
-export { isValidThemeMode };
+export type { ThemeMode, FontScaleMode };
+export { isValidThemeMode, isValidFontScaleMode };
 
 interface ThemeContextValue {
   theme: ThemeMode;
   setTheme: (next: ThemeMode) => void;
   cycleTheme: () => void;
+  fontScale: FontScaleMode;
+  setFontScale: (next: FontScaleMode) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -35,14 +41,22 @@ function applyThemeToDocument(mode: ThemeMode) {
   document.documentElement.classList.toggle('dark', shouldDark);
 }
 
+function applyFontScaleToDocument(scale: FontScaleMode) {
+  if (typeof document === 'undefined') return;
+  document.documentElement.style.fontSize = FONT_SCALE_PX[scale];
+}
+
 export function ThemeProvider({
   initialTheme = 'system',
+  initialFontScale = 'md',
   children,
 }: {
   initialTheme?: ThemeMode;
+  initialFontScale?: FontScaleMode;
   children: ReactNode;
 }) {
   const [theme, setThemeState] = useState<ThemeMode>(initialTheme);
+  const [fontScale, setFontScaleState] = useState<FontScaleMode>(initialFontScale);
 
   const setTheme = useCallback((next: ThemeMode) => {
     setThemeState(next);
@@ -57,11 +71,28 @@ export function ThemeProvider({
     applyThemeToDocument(next);
   }, []);
 
+  const setFontScale = useCallback((next: FontScaleMode) => {
+    setFontScaleState(next);
+    try {
+      localStorage.setItem(FONT_SCALE_STORAGE_KEY, next);
+    } catch {
+      // Abaikan jika storage terbatas
+    }
+    if (typeof document !== 'undefined') {
+      document.cookie = `${FONT_SCALE_STORAGE_KEY}=${next}; Max-Age=31536000; Path=/; SameSite=Lax`;
+    }
+    applyFontScaleToDocument(next);
+  }, []);
+
   const cycleTheme = useCallback(() => {
     const order: ThemeMode[] = ['system', 'light', 'dark'];
     const next = order[(order.indexOf(theme) + 1) % order.length];
     setTheme(next);
   }, [theme, setTheme]);
+
+  useEffect(() => {
+    applyFontScaleToDocument(fontScale);
+  }, [fontScale]);
 
   useEffect(() => {
     applyThemeToDocument(theme);
@@ -74,7 +105,9 @@ export function ThemeProvider({
   }, [theme]);
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, cycleTheme }}>
+    <ThemeContext.Provider
+      value={{ theme, setTheme, cycleTheme, fontScale, setFontScale }}
+    >
       {children}
     </ThemeContext.Provider>
   );
@@ -172,5 +205,44 @@ export function ThemeQuickToggle({ compact = false }: { compact?: boolean }) {
         {THEME_LABELS[theme]}
       </span>
     </button>
+  );
+}
+
+const FONT_SCALE_OPTIONS: Array<{ value: FontScaleMode; label: string }> = [
+  { value: 'sm', label: 'Kecil' },
+  { value: 'md', label: 'Normal' },
+  { value: 'lg', label: 'Besar' },
+];
+
+export function FontScaleSegmentedControl() {
+  const { fontScale, setFontScale } = useTheme();
+
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Pilih ukuran teks"
+      className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-recessed"
+    >
+      {FONT_SCALE_OPTIONS.map(({ value, label }) => {
+        const active = fontScale === value;
+        return (
+          <button
+            key={value}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            onClick={() => setFontScale(value)}
+            className={`whitespace-nowrap shrink-0 h-9 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all duration-150 active:scale-[0.97] cursor-pointer ${
+              active
+                ? 'bg-surface text-ink shadow-[0_1px_3px_rgba(15,23,42,0.12)] dark:bg-[#3A3A3C]'
+                : 'text-ink-muted hover:text-ink'
+            }`}
+          >
+            <Type className="w-3.5 h-3.5 shrink-0" />
+            <span>{label}</span>
+          </button>
+        );
+      })}
+    </div>
   );
 }

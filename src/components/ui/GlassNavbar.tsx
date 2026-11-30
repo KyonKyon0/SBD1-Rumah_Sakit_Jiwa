@@ -11,13 +11,13 @@ import {
   FileBarChart2,
   UserCog,
   ShieldCheck,
-  Database,
   Settings,
   LogOut,
   ChevronLeft,
   ChevronRight,
   PanelLeftClose,
   PanelLeftOpen,
+  Info,
 } from 'lucide-react';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { BrandLogo } from '@/components/ui/BrandLogo';
@@ -102,7 +102,7 @@ const SIDEBAR_ITEMS: NavItem[] = [
   },
   {
     href: '/dashboard/admin/database',
-    label: 'Database & ERD',
+    label: 'Information',
     iconKey: 'database',
     roles: ['admin'],
     group: 'Sistem',
@@ -143,7 +143,7 @@ function renderNavIcon(iconKey: NavItem['iconKey'], className: string) {
     case 'admin':
       return <ShieldCheck className={className} />;
     case 'database':
-      return <Database className={className} />;
+      return <Info className={className} />;
   }
 }
 
@@ -177,7 +177,7 @@ function getSubpageBackTarget(pathname: string): { href: string; label: string }
 }
 
 const COLLAPSING_TITLES: Array<{ prefix: string; title: string }> = [
-  { prefix: '/dashboard/admin/database', title: 'Database & ERD' },
+  { prefix: '/dashboard/admin/database', title: 'Information' },
   { prefix: '/dashboard/admin', title: 'Kelola Staf' },
   { prefix: '/dashboard/dokter', title: 'Dokter' },
   { prefix: '/dashboard/pasien/', title: 'Detail Pasien' },
@@ -191,13 +191,22 @@ const COLLAPSING_TITLES: Array<{ prefix: string; title: string }> = [
 ];
 
 function formatJakartaClock(): string {
-  return new Intl.DateTimeFormat('id-ID', {
+  const now = new Date();
+  const dateStr = new Intl.DateTimeFormat('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(now);
+  const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Jakarta',
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
     hour12: false,
-  }).format(new Date());
+  }).formatToParts(now);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '00';
+  return `${dateStr} | ${get('hour')}:${get('minute')}:${get('second')}`;
 }
 
 export function GlassNavbar({
@@ -451,7 +460,7 @@ export function GlassNavbar({
               </span>
               <span className="text-ink-muted">|</span>
               <span>
-                {jakartaTime ? `${jakartaTime} WIB` : 'Time Jakarta'}
+                {jakartaTime || 'Jakarta'}
               </span>
             </div>
           </div>
@@ -556,8 +565,8 @@ export function GlassNavbar({
                         className="flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-ink hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors duration-150"
                       >
                         <span className="flex items-center gap-2.5">
-                          <Database className="w-4 h-4 text-clinical" />
-                          Database &amp; ERD
+                          <Info className="w-4 h-4 text-clinical" />
+                          Information
                         </span>
                         <ChevronRight className="w-4 h-4 text-ink-muted" />
                       </Link>

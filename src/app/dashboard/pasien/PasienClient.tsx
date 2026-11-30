@@ -133,6 +133,7 @@ export function PasienClient({
     {
       key: 'id_psn',
       header: 'No. RM',
+      sortValue: (row) => row.id_psn,
       render: (row) => (
         <span className="tabular-nums font-semibold text-clinical">
           {formatNoRM(row.id_psn)}
@@ -142,6 +143,7 @@ export function PasienClient({
     {
       key: 'nma',
       header: 'Nama Pasien',
+      sortValue: (row) => row.nma,
       render: (row) => (
         <div>
           <Link
@@ -157,6 +159,7 @@ export function PasienClient({
     {
       key: 'jns_klmn',
       header: 'Gender & Usia',
+      sortValue: (row) => row.tgl_lhr ?? '',
       render: (row) => (
         <div className="space-y-1">
           <Badge tone={row.jns_klmn === 'Perempuan' ? 'info' : 'neutral'}>
@@ -178,6 +181,7 @@ export function PasienClient({
     {
       key: 'tgl_msk',
       header: 'Tgl. Masuk',
+      sortValue: (row) => row.tgl_msk,
       render: (row) => (
         <span className="tabular-nums text-ink-secondary">{formatTanggal(row.tgl_msk)}</span>
       ),

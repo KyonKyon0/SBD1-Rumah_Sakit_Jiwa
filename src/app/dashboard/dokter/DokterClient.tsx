@@ -95,6 +95,7 @@ export function DokterClient({
     {
       key: 'id_dr',
       header: 'ID',
+      sortValue: (row) => row.id_dr,
       render: (row) => (
         <span className="tabular-nums font-semibold text-ink-secondary">
           DR-{String(row.id_dr).padStart(3, '0')}
@@ -104,11 +105,13 @@ export function DokterClient({
     {
       key: 'nama',
       header: 'Nama Dokter',
+      sortValue: (row) => row.nama,
       render: (row) => <span className="font-semibold text-ink">{row.nama}</span>,
     },
     {
       key: 'sps',
       header: 'Spesialisasi',
+      sortValue: (row) => row.sps ?? '',
       render: (row) =>
         row.sps ? (
           <Badge tone="info">{row.sps}</Badge>

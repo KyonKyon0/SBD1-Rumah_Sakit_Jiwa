@@ -133,6 +133,7 @@ export function TerapiClient({
     {
       key: 'tgl',
       header: 'Waktu',
+      sortValue: (row) => new Date(row.tgl).getTime(),
       render: (row) => (
         <div>
           <span className="font-semibold text-ink tabular-nums">
@@ -147,6 +148,7 @@ export function TerapiClient({
     {
       key: 'psn',
       header: 'Pasien',
+      sortValue: (row) => row.psn?.nma ?? `Pasien #${row.id_psn}`,
       render: (row) => (
         <div>
           <Link
@@ -164,6 +166,7 @@ export function TerapiClient({
     {
       key: 'jns_trp',
       header: 'Jenis & Terapis',
+      sortValue: (row) => row.jns_trp ?? '',
       render: (row) => (
         <div className="space-y-1">
           <Badge tone="warning" className="max-w-[220px] truncate">
