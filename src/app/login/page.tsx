@@ -1,15 +1,48 @@
 import Image from 'next/image';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { Activity, ShieldCheck, Stethoscope } from 'lucide-react';
 import { getCurrentUser } from '@/lib/auth';
-import { BrandLogo } from '@/components/ui/BrandLogo';
 import { LoginForm } from './LoginForm';
+import { LoginLiveStatus } from './LoginLiveStatus';
+
+async function getVisitorMeta(): Promise<{ ip: string; location: string }> {
+  const hdrs = await headers();
+  let rawIp =
+    hdrs.get('cf-connecting-ip') ??
+    hdrs.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+    hdrs.get('x-real-ip') ??
+    '127.0.0.1';
+
+  if (rawIp === '::1') {
+    rawIp = '127.0.0.1 (Local)';
+  } else if (rawIp.startsWith('::ffff:')) {
+    rawIp = rawIp.slice(7);
+  }
+
+  const city =
+    hdrs.get('cf-ipcity') ??
+    hdrs.get('x-vercel-ip-city') ??
+    '';
+  const country =
+    hdrs.get('cf-ipcountry') ??
+    hdrs.get('x-vercel-ip-country') ??
+    '';
+
+  const decodedCity = city ? decodeURIComponent(city) : '';
+  const locationParts = [decodedCity, country].filter(Boolean);
+  const location =
+    locationParts.length > 0 ? locationParts.join(', ') : 'Jakarta, ID';
+
+  return { ip: rawIp, location };
+}
 
 export default async function LoginPage() {
   const user = await getCurrentUser();
   if (user) {
     redirect('/dashboard');
   }
+
+  const { ip, location } = await getVisitorMeta();
 
   return (
     <main className="min-h-screen bg-canvas text-ink grid grid-cols-1 lg:grid-cols-12">
@@ -24,42 +57,22 @@ export default async function LoginPage() {
           className="object-cover"
         />
         <div
-          className="absolute inset-0 bg-[#0B1120]/50"
+          className="absolute inset-0 bg-[#0B1120]/45"
           aria-hidden="true"
         />
 
         <div className="relative z-10 flex items-center">
-          <BrandLogo variant="full" size="md" priority />
+          <Image
+            src="/logo-rsj.png"
+            alt="Logo Rumah Sakit Jiwa"
+            width={991}
+            height={351}
+            priority
+            className="h-16 xl:h-20 w-auto object-contain drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]"
+          />
         </div>
 
-        <div className="relative z-10 max-w-xl rounded-[24px] bg-[#0B1120]/80 backdrop-blur-2xl border border-white/15 p-6 xl:p-7 text-white space-y-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-300">
-            Klinik Rawat Jalan · Rumah Sakit Jiwa
-          </p>
-          <h1 className="text-2xl xl:text-[28px] font-bold tracking-tight leading-snug">
-            Sistem Informasi Pelayanan Medis, Tindakan Terapi &amp; Peresepan Klinis
-          </h1>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-            <div className="rounded-xl bg-white/[0.07] border border-white/10 px-3 py-2.5 flex items-center gap-2">
-              <Stethoscope className="w-4 h-4 text-blue-300 shrink-0" />
-              <span className="text-xs font-medium text-slate-100">
-                Asesmen &amp; Diagnosa
-              </span>
-            </div>
-            <div className="rounded-xl bg-white/[0.07] border border-white/10 px-3 py-2.5 flex items-center gap-2">
-              <Activity className="w-4 h-4 text-emerald-300 shrink-0" />
-              <span className="text-xs font-medium text-slate-100">
-                Terapi &amp; Progress
-              </span>
-            </div>
-            <div className="rounded-xl bg-white/[0.07] border border-white/10 px-3 py-2.5 flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-amber-300 shrink-0" />
-              <span className="text-xs font-medium text-slate-100">
-                Resep Obat Digital
-              </span>
-            </div>
-          </div>
-        </div>
+        <LoginLiveStatus ip={ip} location={location} />
       </section>
 
       {/* Right Clinical Sign-In Panel */}
@@ -81,7 +94,14 @@ export default async function LoginPage() {
             />
             <div className="relative z-10 h-full p-4 flex flex-col justify-between">
               <div>
-                <BrandLogo variant="full" size="sm" priority />
+                <Image
+                  src="/logo-rsj.png"
+                  alt="Logo Rumah Sakit Jiwa"
+                  width={991}
+                  height={351}
+                  priority
+                  className="h-11 w-auto object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]"
+                />
               </div>
               <p className="text-xs font-semibold text-white leading-snug">
                 Sistem Informasi Pelayanan Medis &amp; Terapi Klinis
@@ -103,10 +123,6 @@ export default async function LoginPage() {
             </div>
 
             <LoginForm />
-
-            <div className="pt-3 border-t border-hairline text-[11px] text-ink-muted leading-relaxed">
-              Akses terbatas khusus staf internal Rumah Sakit Jiwa. Hubungi Staf Administrasi Medis apabila memerlukan pembuatan atau pemulihan akun.
-            </div>
           </div>
         </div>
       </section>

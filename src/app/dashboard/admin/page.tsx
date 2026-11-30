@@ -11,7 +11,7 @@ export default async function AdminPage() {
   }
   const supabase = await createClient();
 
-  const [doctorsRes, profilesRes] = await Promise.all([
+  const [doctorsRes, profilesRes, logsRes] = await Promise.all([
     supabase
       .from('dr')
       .select('id_dr, nama, sps, no_str, no_telp')
@@ -20,6 +20,11 @@ export default async function AdminPage() {
       .from('profiles')
       .select('id, full_name, role, avatar_url, id_dr, created_at, dr(nama)')
       .order('created_at', { ascending: false }),
+    supabase
+      .from('login_logs')
+      .select('id, email, status, reason, ip_address, location, user_agent, created_at')
+      .order('created_at', { ascending: false })
+      .limit(50),
   ]);
 
   let emailByUserId: Record<string, string> = {};
@@ -58,6 +63,7 @@ export default async function AdminPage() {
       currentUserId={user.id}
       staff={staffRows}
       doctors={doctorsRes.data ?? []}
+      loginLogs={logsRes.data ?? []}
       serviceKeyMissing={serviceKeyMissing}
     />
   );

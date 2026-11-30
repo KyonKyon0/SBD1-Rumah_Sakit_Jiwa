@@ -212,6 +212,39 @@ export type Database = {
           },
         ]
       }
+      login_logs: {
+        Row: {
+          created_at: string
+          email: string
+          id: number
+          ip_address: string | null
+          location: string | null
+          reason: string | null
+          status: string
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: number
+          ip_address?: string | null
+          location?: string | null
+          reason?: string | null
+          status: string
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: number
+          ip_address?: string | null
+          location?: string | null
+          reason?: string | null
+          status?: string
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

@@ -15,7 +15,7 @@ import {
   updateStaffAction,
   deleteStaffAction,
 } from '@/actions/admin';
-import { formatTanggal } from '@/lib/format';
+import { formatTanggal, formatTanggalWaktu } from '@/lib/format';
 import { GlassButton } from '@/components/ui/GlassButton';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
@@ -40,6 +40,17 @@ export interface StaffRow {
   created_at: string;
 }
 
+export interface LoginLogRow {
+  id: number;
+  email: string;
+  status: string;
+  reason: string | null;
+  ip_address: string | null;
+  location: string | null;
+  user_agent: string | null;
+  created_at: string;
+}
+
 const ROLE_BADGE_TONE: Record<UserRole, BadgeTone> = {
   admin: 'info',
   dokter: 'success',
@@ -50,17 +61,20 @@ export function AdminStaffClient({
   currentUserId,
   staff,
   doctors,
+  loginLogs,
   serviceKeyMissing,
 }: {
   currentUserId: string;
   staff: StaffRow[];
   doctors: Dokter[];
+  loginLogs: LoginLogRow[];
   serviceKeyMissing: boolean;
 }) {
   const [isPending, startTransition] = useTransition();
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [editing, setEditing] = useState<StaffRow | null>(null);
+  const [logFilter, setLogFilter] = useState<'all' | 'success' | 'failed'>('all');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -483,6 +497,90 @@ export function AdminStaffClient({
           </div>
         </form>
       </Modal>
+
+      {/* Log Aktivitas Masuk (Hanya Admin, Tercatat Saat Klik Tombol Masuk) */}
+      <section className="pt-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-ink">
+              Log Aktivitas Masuk
+            </h2>
+            <p className="text-xs text-ink-muted">
+              Mencatat percobaan masuk (berhasil maupun gagal) saat tombol Masuk diklik. Hanya dapat dilihat oleh Admin.
+            </p>
+          </div>
+          <div className="inline-flex p-1 rounded-xl bg-recessed border border-hairline gap-1">
+            {(
+              [
+                ['all', 'Semua'],
+                ['success', 'Berhasil'],
+                ['failed', 'Gagal'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setLogFilter(key)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+                  logFilter === key
+                    ? 'bg-surface text-ink shadow-xs'
+                    : 'text-ink-muted hover:text-ink'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-surface border border-hairline rounded-[20px] overflow-hidden shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
+          {loginLogs.filter((l) => logFilter === 'all' || l.status === logFilter).length === 0 ? (
+            <div className="p-6 text-center text-xs text-ink-muted">
+              Belum ada catatan aktivitas masuk pada filter ini.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-hairline bg-recessed/70 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                    <th className="px-4 py-3">Waktu</th>
+                    <th className="px-4 py-3">Email</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3">Keterangan</th>
+                    <th className="px-4 py-3">IP &amp; Lokasi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-black/[0.05] dark:divide-white/[0.08]">
+                  {loginLogs
+                    .filter((l) => logFilter === 'all' || l.status === logFilter)
+                    .map((log) => (
+                      <tr key={log.id} className="hover:bg-recessed/50 transition-colors duration-150">
+                        <td className="px-4 py-3 text-xs text-ink-secondary tabular-nums whitespace-nowrap">
+                          {formatTanggalWaktu(log.created_at)}
+                        </td>
+                        <td className="px-4 py-3 text-sm font-medium text-ink">
+                          {log.email}
+                        </td>
+                        <td className="px-4 py-3">
+                          <Badge tone={log.status === 'success' ? 'success' : 'danger'}>
+                            {log.status === 'success' ? 'Berhasil' : 'Gagal'}
+                          </Badge>
+                        </td>
+                        <td className="px-4 py-3 text-xs text-ink-secondary max-w-xs">
+                          {log.reason ?? '-'}
+                        </td>
+                        <td className="px-4 py-3 text-xs text-ink-muted tabular-nums whitespace-nowrap">
+                          {log.ip_address ?? '-'}
+                          {log.location ? ` · ${log.location}` : ''}
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </section>
     </div>
   );
 }
